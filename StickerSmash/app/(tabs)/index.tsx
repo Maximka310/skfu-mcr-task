@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
 import EmojiPicker from '../../components/EmojiPicker';
+import EmojiSticker from '../../components/EmojiSticker';
 
 export default function HomeScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
@@ -24,11 +25,6 @@ export default function HomeScreen() {
     }
   };
 
-  const handleSelectEmoji = (emoji: any) => {
-    setSelectedEmoji(emoji);
-    setIsModalVisible(false);
-  };
-
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
@@ -39,7 +35,7 @@ export default function HomeScreen() {
         )}
 
         {selectedEmoji && (
-          <Image source={selectedEmoji} style={styles.sticker} contentFit="contain" />
+          <EmojiSticker imageSize={120} stickerSource={selectedEmoji} />
         )}
       </View>
 
@@ -60,7 +56,10 @@ export default function HomeScreen() {
       <EmojiPicker
         isVisible={isModalVisible}
         onClose={() => setIsModalVisible(false)}
-        onSelect={handleSelectEmoji}
+        onSelect={(emoji) => {
+          setSelectedEmoji(emoji);
+          setIsModalVisible(false);
+        }}
       />
 
       <StatusBar style="auto" />
@@ -87,11 +86,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 16,
-  },
-  sticker: {
-    position: 'absolute',
-    width: 120,
-    height: 120,
   },
   placeholder: {
     color: '#fff',
