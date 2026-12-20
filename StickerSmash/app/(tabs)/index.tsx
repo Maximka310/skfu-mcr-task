@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
+import { useState, useRef } from 'react';
+import { View, Text, StyleSheet, Pressable, Image, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
+import { captureRef } from 'react-native-view-shot';
 import EmojiPicker from '../../components/EmojiPicker';
 import EmojiSticker from '../../components/EmojiSticker';
 
@@ -9,6 +10,7 @@ export default function HomeScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedEmoji, setSelectedEmoji] = useState<any>(null);
+  const imageRef = useRef<View>(null);
 
   const pickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -25,9 +27,21 @@ export default function HomeScreen() {
     }
   };
 
+  const onSaveImage = async () => {
+    try {
+      const uri = await captureRef(imageRef, {
+        format: 'png',
+        quality: 1,
+      });
+      Alert.alert('Скриншот сохранён', uri);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <View style={styles.imageContainer}>
+      <View ref={imageRef} collapsable={false} style={styles.imageContainer}>
         {imageUri ? (
           <Image source={{ uri: imageUri }} style={styles.image} />
         ) : (
@@ -51,6 +65,13 @@ export default function HomeScreen() {
         onPress={() => setIsModalVisible(true)}
       >
         <Text style={styles.buttonText}>Choose a sticker</Text>
+      </Pressable>
+
+      <Pressable
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={onSaveImage}
+      >
+        <Text style={styles.buttonText}>Save</Text>
       </Pressable>
 
       <EmojiPicker
