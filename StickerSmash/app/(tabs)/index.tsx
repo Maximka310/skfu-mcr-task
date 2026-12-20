@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
+import EmojiPicker from '../../components/EmojiPicker';
 
 export default function HomeScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [selectedEmoji, setSelectedEmoji] = useState<any>(null);
 
   const pickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      return;
-    }
+    if (!permission.granted) return;
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
@@ -23,13 +24,24 @@ export default function HomeScreen() {
     }
   };
 
+  const handleSelectEmoji = (emoji: any) => {
+    setSelectedEmoji(emoji);
+    setIsModalVisible(false);
+  };
+
   return (
     <View style={styles.container}>
-      {imageUri ? (
-        <Image source={{ uri: imageUri }} style={styles.image} />
-      ) : (
-        <Text style={styles.placeholder}>Выберите фото</Text>
-      )}
+      <View style={styles.imageContainer}>
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={styles.image} />
+        ) : (
+          <Text style={styles.placeholder}>Выберите фото</Text>
+        )}
+
+        {selectedEmoji && (
+          <Image source={selectedEmoji} style={styles.sticker} contentFit="contain" />
+        )}
+      </View>
 
       <Pressable
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
@@ -37,6 +49,19 @@ export default function HomeScreen() {
       >
         <Text style={styles.buttonText}>Choose a photo</Text>
       </Pressable>
+
+      <Pressable
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={() => setIsModalVisible(true)}
+      >
+        <Text style={styles.buttonText}>Choose a sticker</Text>
+      </Pressable>
+
+      <EmojiPicker
+        isVisible={isModalVisible}
+        onClose={() => setIsModalVisible(false)}
+        onSelect={handleSelectEmoji}
+      />
 
       <StatusBar style="auto" />
     </View>
@@ -52,10 +77,21 @@ const styles = StyleSheet.create({
     gap: 16,
     padding: 24,
   },
-  image: {
+  imageContainer: {
     width: 300,
     height: 300,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
     borderRadius: 16,
+  },
+  sticker: {
+    position: 'absolute',
+    width: 120,
+    height: 120,
   },
   placeholder: {
     color: '#fff',
